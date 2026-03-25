@@ -1,0 +1,112 @@
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Data-driven continuous color | Sample | ArcGIS Maps SDK for JavaScript 4.28</title>
+
+    <link rel="stylesheet" href="https://js.arcgis.com/4.28/esri/themes/light/main.css" />
+    <script src="https://js.arcgis.com/4.28/"></script>
+
+    <style>
+      html,
+      body,
+      #viewDiv {
+        padding: 0;
+        margin: 0;
+        height: 100%;
+        width: 100%;
+      }
+    </style>
+
+    <script>
+      require(["esri/Map", "esri/views/MapView", "esri/layers/FeatureLayer", "esri/widgets/Legend"], (
+        Map,
+        MapView,
+        FeatureLayer,
+        Legend
+      ) => {
+        const defaultSym = {
+          type: "simple-fill", // autocasts as new SimpleFillSymbol()
+          outline: {
+            // autocasts as new SimpleLineSymbol()
+            color: [128, 128, 128, 0.2],
+            width: "0.5px"
+          }
+        };
+
+        /*****************************************************************
+         * Set a color visual variable on the renderer. Color visual variables
+         * create continuous ramps that map low data values to weak or
+         * neutral colors and high data values to strong/deep colors. Features
+         * with data values in between the min and max data values are assigned
+         * a color proportionally between the min and max colors.
+         *****************************************************************/
+
+        const renderer = {
+          type: "simple", // autocasts as new SimpleRenderer()
+          symbol: {
+            type : "simple-fill",
+            outline : {color: [255, 255, 255, 0.2], width: 0.5 }
+          },
+          visualVariables: [
+            {
+              type: "color",
+              field: "Point_Count",
+                         legendOptions: {
+                title: "Crime Count per Block"
+              },
+              stops: [
+                {
+                  value: 1,
+                  color: "#CBC3E3",
+                  label: "Low Crime Rate"
+                },
+                {
+                  value: 400,
+                  color: "#2A0134",
+                  label: "High Crime Rate"
+                }
+              ]
+            }
+          ]
+        };
+
+        const sfCrimeLayer = new FeatureLayer({
+          url:
+          "https://services.arcgis.com/V6ZHFr6zdgNZuVG0/ArcGIS/rest/services/SF%20Crime%20by%20Block/FeatureServer/0",    
+          renderer: renderer,
+          title: "SF Crime by Block in 2014",
+          popupTemplate: {
+            // autocasts as new PopupTemplate()
+            title: "Block: {NAME}",
+            content: "Crime Count on this block: {Point_Count}",
+            
+          }
+        });
+
+        const map = new Map({
+          basemap: "streets",
+          layers: [sfCrimeLayer]
+        });
+
+        const view = new MapView({
+          container: "viewDiv",
+          map: map,
+          center: [-122.4194, 37.7749],
+          zoom: 12
+        });
+
+        view.ui.add(
+          new Legend({
+            view: view
+          }),
+          "bottom-left"
+        );
+      });
+    </script>
+  </head>
+
+  <body>
+    <div id="viewDiv"></div>
+  </body>
+</html>
